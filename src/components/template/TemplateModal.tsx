@@ -5,9 +5,10 @@ import { X, Save, Trash2, FolderOpen } from 'lucide-react'
 
 interface TemplateModalProps {
   onClose: () => void
+  initialTab?: 'save' | 'load'
 }
 
-export function TemplateModal({ onClose }: TemplateModalProps) {
+export function TemplateModal({ onClose, initialTab = 'load' }: TemplateModalProps) {
   const templates = useTemplateStore((s) => s.templates)
   const saveTemplate = useTemplateStore((s) => s.saveTemplate)
   const deleteTemplate = useTemplateStore((s) => s.deleteTemplate)
@@ -16,7 +17,7 @@ export function TemplateModal({ onClose }: TemplateModalProps) {
   const loadConfig = useQueryStore((s) => s.loadConfig)
 
   const [templateName, setTemplateName] = useState('')
-  const [tab, setTab] = useState<'save' | 'load'>('load')
+  const [tab, setTab] = useState<'save' | 'load'>(initialTab)
   const [search, setSearch] = useState('')
 
   const filtered = templates.filter((t) =>

@@ -57,13 +57,23 @@ export function SelectFields() {
               key={sf.id}
               className="relative flex items-center gap-1 px-2 py-1 rounded bg-[#16213e] border border-[#2a2a4a] text-xs text-gray-300 group hover:border-cyan-500/50 transition-colors"
               draggable
-              onDragStart={() => setDragIdx(idx)}
+              onDragStart={(e) => {
+                setDragIdx(idx)
+                e.dataTransfer.setData('reorder', String(idx))
+                e.dataTransfer.effectAllowed = 'move'
+              }}
               onDragOver={(e) => {
                 e.preventDefault()
-                if (dragIdx !== null && dragIdx !== idx) {
-                  reorderSelectFields(dragIdx, idx)
-                  setDragIdx(idx)
+                e.dataTransfer.dropEffect = 'move'
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                const fromIdx = parseInt(e.dataTransfer.getData('reorder'), 10)
+                if (!isNaN(fromIdx) && fromIdx !== idx) {
+                  reorderSelectFields(fromIdx, idx)
                 }
+                setDragIdx(null)
               }}
               onDragEnd={() => setDragIdx(null)}
             >

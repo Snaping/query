@@ -7,10 +7,10 @@ import {
   OrderByField,
 } from '../types'
 
-let fieldIdCounter = 0
-let conditionIdCounter = 0
-let joinIdCounter = 0
-let orderIdCounter = 0
+let fieldIdCounter = Date.now()
+let conditionIdCounter = Date.now()
+let joinIdCounter = Date.now()
+let orderIdCounter = Date.now()
 
 function nextFieldId() {
   return `f_${++fieldIdCounter}`
@@ -60,13 +60,10 @@ interface QueryStore {
   setSubquery: (subquery?: QueryConfig) => void
   loadConfig: (config: QueryConfig) => void
   resetConfig: () => void
-  setSqlEditable: (editable: boolean) => void
-  sqlEditable: boolean
 }
 
 export const useQueryStore = create<QueryStore>((set) => ({
   config: { ...defaultConfig },
-  sqlEditable: true,
 
   setFromTable: (table) =>
     set((state) => ({
@@ -256,6 +253,4 @@ export const useQueryStore = create<QueryStore>((set) => ({
   loadConfig: (config) => set({ config }),
 
   resetConfig: () => set({ config: { ...defaultConfig } }),
-
-  setSqlEditable: (editable) => set({ sqlEditable: editable }),
 }))

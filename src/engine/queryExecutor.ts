@@ -128,21 +128,22 @@ function applyWhere(
 ): Record<string, unknown>[] {
   if (conditions.length === 0) return rows
 
-  return rows.filter((row, rowIdx) => {
-    if (rowIdx === 0) {
-      return evaluateCondition(row, conditions[0])
+  // Split conditions into AND-groups separated by OR operators.
+  // conditions[i].logic (for i > 0) is the connector BEFORE conditions[i].
+  // conditions[0].logic is meaningless (no left operand) — ignored.
+  const andGroups: WhereCondition[][] = [[]]
+  for (let i = 0; i < conditions.length; i++) {
+    if (i > 0 && conditions[i].logic === 'OR') {
+      andGroups.push([])
     }
+    andGroups[andGroups.length - 1].push(conditions[i])
+  }
 
-    let result = evaluateCondition(row, conditions[0])
-    for (let i = 1; i < conditions.length; i++) {
-      const condResult = evaluateCondition(row, conditions[i])
-      if (conditions[i - 1].logic === 'AND') {
-        result = result && condResult
-      } else {
-        result = result || condResult
-      }
-    }
-    return result
+  return rows.filter((row) => {
+    // OR across groups, AND within each group
+    return andGroups.some((group) =>
+      group.every((cond) => evaluateCondition(row, cond))
+    )
   })
 }
 
@@ -258,8 +259,6 @@ export function executeQuery(config: QueryConfig): QueryResult {
   const totalRows = rows.length
 
   rows = applySelectProjection(rows, config.selectFields)
-
-  rows = applyLimitOffset(rows, config.limit, config.offset)
 
   const columns = rows.length > 0 ? Object.keys(rows[0]) : []
 

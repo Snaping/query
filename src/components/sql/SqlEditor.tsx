@@ -31,8 +31,6 @@ export function SqlEditor() {
 
   const sql = useMemo(() => generateSql(config), [config])
 
-  const highlightedSql = useMemo(() => highlightSql(sql), [sql])
-
   const lines = sql.split('\n')
 
   return (

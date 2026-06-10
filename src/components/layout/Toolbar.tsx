@@ -18,6 +18,7 @@ export function Toolbar() {
   const result = useDataStore((s) => s.result)
   const resetConfig = useQueryStore((s) => s.resetConfig)
   const [showTemplateModal, setShowTemplateModal] = useState(false)
+  const [modalTab, setModalTab] = useState<'save' | 'load'>('load')
   const [showTypeDef, setShowTypeDef] = useState(false)
   const [typeDef, setTypeDef] = useState('')
 
@@ -51,7 +52,7 @@ export function Toolbar() {
           </button>
 
           <button
-            onClick={() => setShowTemplateModal(true)}
+            onClick={() => { setModalTab('save'); setShowTemplateModal(true) }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-gray-400 hover:bg-[#1a1a3e] hover:text-gray-200 transition-colors"
           >
             <Save size={14} />
@@ -59,7 +60,7 @@ export function Toolbar() {
           </button>
 
           <button
-            onClick={() => setShowTemplateModal(true)}
+            onClick={() => { setModalTab('load'); setShowTemplateModal(true) }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-gray-400 hover:bg-[#1a1a3e] hover:text-gray-200 transition-colors"
           >
             <FolderOpen size={14} />
@@ -95,7 +96,7 @@ export function Toolbar() {
       </div>
 
       {showTemplateModal && (
-        <TemplateModal onClose={() => setShowTemplateModal(false)} />
+        <TemplateModal initialTab={modalTab} onClose={() => setShowTemplateModal(false)} />
       )}
 
       {showTypeDef && (

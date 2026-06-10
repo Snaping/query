@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { AppLayout } from './components/layout/AppLayout'
 import { SelectFields } from './components/builder/SelectFields'
+import { SubqueryBuilder } from './components/builder/SubqueryBuilder'
 import { WhereClause } from './components/builder/WhereClause'
 import { JoinClause } from './components/builder/JoinClause'
 import { GroupByClause } from './components/builder/GroupByClause'
@@ -29,6 +30,8 @@ function App() {
     <AppLayout>
       <div className="p-4 space-y-3 max-w-5xl mx-auto">
         <SelectFields />
+
+        <SubqueryBuilder />
 
         <div className="grid grid-cols-2 gap-3">
           <WhereClause />

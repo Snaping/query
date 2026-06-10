@@ -1,7 +1,7 @@
 import { useDataStore } from '../../store/dataStore'
 import { useQueryStore } from '../../store/queryStore'
 import { Pagination } from './Pagination'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { ArrowUpDown } from 'lucide-react'
 
 export function ResultTable() {
@@ -20,6 +20,12 @@ export function ResultTable() {
 
   const [sortCol, setSortCol] = useState<string | null>(null)
   const [sortDir, setSortDir] = useState<'ASC' | 'DESC'>('ASC')
+
+  useEffect(() => {
+    setPage(1)
+    setSortCol(null)
+    setSortDir('ASC')
+  }, [result])
 
   const displayedRows = useMemo(() => {
     if (!sortCol) return paginatedRows
@@ -149,7 +155,7 @@ export function ResultTable() {
         </table>
       </div>
       <Pagination
-        totalRows={result.totalRows}
+        totalRows={result.rows.length}
         currentPage={page}
         pageSize={pageSize}
         onPageChange={setPage}
