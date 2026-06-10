@@ -1,7 +1,7 @@
 import { useDataStore } from '../../store/dataStore'
 import { useQueryStore } from '../../store/queryStore'
 import { Pagination } from './Pagination'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { ArrowUpDown } from 'lucide-react'
 
 export function ResultTable() {
@@ -11,6 +11,10 @@ export function ResultTable() {
 
   const [page, setPage] = useState(1)
   const pageSize = 20
+
+  useEffect(() => {
+    setPage(1)
+  }, [result])
 
   const paginatedRows = useMemo(() => {
     if (!result) return []

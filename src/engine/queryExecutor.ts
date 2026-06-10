@@ -103,8 +103,10 @@ function evaluateCondition(row: Record<string, unknown>, condition: WhereConditi
       return Number(fieldVal) >= Number(condVal)
     case '<=':
       return Number(fieldVal) <= Number(condVal)
-    case 'LIKE':
-      return fieldVal.toLowerCase().includes(condVal.toLowerCase())
+    case 'LIKE': {
+      const pattern = condVal.replace(/%/g, '.*').replace(/_/g, '.')
+      return new RegExp(`^${pattern}$`, 'i').test(fieldVal)
+    }
     case 'IN': {
       const vals = condVal.split(',').map((v) => v.trim().replace(/'/g, ''))
       return vals.includes(fieldVal)
@@ -128,15 +130,11 @@ function applyWhere(
 ): Record<string, unknown>[] {
   if (conditions.length === 0) return rows
 
-  return rows.filter((row, rowIdx) => {
-    if (rowIdx === 0) {
-      return evaluateCondition(row, conditions[0])
-    }
-
+  return rows.filter((row) => {
     let result = evaluateCondition(row, conditions[0])
     for (let i = 1; i < conditions.length; i++) {
       const condResult = evaluateCondition(row, conditions[i])
-      if (conditions[i - 1].logic === 'AND') {
+      if (conditions[i].logic === 'AND') {
         result = result && condResult
       } else {
         result = result || condResult
@@ -167,7 +165,7 @@ function applyGroupBy(
       aggregated[gf] = groupRows[0][gf]
     }
     for (const sf of selectFields) {
-      const fullName = sf.alias || `${sf.table}.${sf.field}`
+      const fullName = `${sf.table}.${sf.field}`
       if (sf.aggregate) {
         const vals = groupRows.map((r) => Number(r[`${sf.table}.${sf.field}`]) || 0)
         switch (sf.aggregate) {
@@ -259,9 +257,9 @@ export function executeQuery(config: QueryConfig): QueryResult {
 
   rows = applySelectProjection(rows, config.selectFields)
 
-  rows = applyLimitOffset(rows, config.limit, config.offset)
-
   const columns = rows.length > 0 ? Object.keys(rows[0]) : []
+
+  rows = applyLimitOffset(rows, config.limit, config.offset)
 
   const executionTime = Math.round((performance.now() - startTime) * 100) / 100
 

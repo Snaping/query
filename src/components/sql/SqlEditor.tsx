@@ -10,28 +10,27 @@ const SQL_KEYWORDS = [
 ]
 
 function highlightSql(sql: string): string {
-  let highlighted = sql
+  const escaped = sql
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-  highlighted = highlighted.replace(/'([^']*)'/g, '<span class="text-green-400">\'$1\'</span>')
-  highlighted = highlighted.replace(/(\d+\.?\d*)/g, '<span class="text-orange-300">$1</span>')
+  const kwSet = new Set(SQL_KEYWORDS.map((k) => k.toUpperCase()))
+  const tokenRegex = /('[^']*')|(\b\d+\.?\d*\b)|(\b[A-Za-z_]\w*\b)/g
 
-  for (const kw of SQL_KEYWORDS) {
-    const regex = new RegExp(`\\b(${kw})\\b`, 'gi')
-    highlighted = highlighted.replace(regex, '<span class="text-cyan-400 font-bold">$1</span>')
-  }
-
-  return highlighted
+  return escaped.replace(tokenRegex, (match, str, num, word) => {
+    if (str) return `<span class="text-green-400">${match}</span>`
+    if (num) return `<span class="text-orange-300">${match}</span>`
+    if (word && kwSet.has(word.toUpperCase()))
+      return `<span class="text-cyan-400 font-bold">${match}</span>`
+    return match
+  })
 }
 
 export function SqlEditor() {
   const config = useQueryStore((s) => s.config)
 
   const sql = useMemo(() => generateSql(config), [config])
-
-  const highlightedSql = useMemo(() => highlightSql(sql), [sql])
 
   const lines = sql.split('\n')
 

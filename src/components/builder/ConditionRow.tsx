@@ -15,6 +15,7 @@ export function ConditionRow({ condition, index }: ConditionRowProps) {
   const updateWhereCondition = useQueryStore((s) => s.updateWhereCondition)
   const removeWhereCondition = useQueryStore((s) => s.removeWhereCondition)
   const fromTable = useQueryStore((s) => s.config.fromTable)
+  const joins = useQueryStore((s) => s.config.joins)
 
   const allFields = useMemo(() => {
     const fields: string[] = []
@@ -24,7 +25,6 @@ export function ConditionRow({ condition, index }: ConditionRowProps) {
         fields.push(`${fromTable}.${c.name}`)
       })
     }
-    const joins = useQueryStore.getState().config.joins
     joins.forEach((j) => {
       const js = mockTables.find((t) => t.name === j.table)
       if (js) {
@@ -34,7 +34,7 @@ export function ConditionRow({ condition, index }: ConditionRowProps) {
       }
     })
     return fields
-  }, [fromTable])
+  }, [fromTable, joins])
 
   return (
     <div className="flex items-center gap-1.5 group">
